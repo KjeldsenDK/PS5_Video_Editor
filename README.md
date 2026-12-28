@@ -18,6 +18,12 @@ Joins PS5 screen recordings (4K60 HDR `.webm`) and removes pauses, maps and menu
 
 Not affiliated with Sony Interactive Entertainment.
 
+## Download
+
+**[Download the latest version](https://github.com/KjeldsenDK/PS5_Video_Editor/releases/latest)**. Take the zip under *Assets*, unzip it and start `PS5 Video Editor.exe`. There is nothing to install.
+
+It needs 64-bit Windows 10 or 11 and an NVIDIA card with a driver from mid-2023 or newer. The program is not signed, so Windows may warn that it comes from an unknown publisher.
+
 ## Using it
 
 Rest the mouse on anything in the editor to read what it does and which key does the same.
@@ -61,9 +67,9 @@ The map and pause menu of Grand Theft Auto VI are built in, and pictures that st
 | `Ctrl+Z` `Ctrl+Y` | Undo or redo |
 | `Ctrl+I` `Ctrl+O` `Ctrl+S` | Add recordings, open or save a project |
 
-## Build and run
+## Build it yourself
 
-Needs the .NET 10 SDK, Windows 10/11 and an NVIDIA card with a driver from mid-2023 or newer. Nothing else has to be installed.
+Needs the .NET 10 SDK, and the same Windows and NVIDIA card as above. Nothing else has to be installed.
 
 ```powershell
 dotnet publish src/Ps5Edit.App -c Release -o dist
