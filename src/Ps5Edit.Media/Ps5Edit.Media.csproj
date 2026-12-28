@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Ps5Edit.Media</RootNamespace>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ps5Edit.Core\Ps5Edit.Core.csproj" />
+    <EmbeddedResource Include="Shaders.hlsl" LogicalName="Shaders.hlsl" />
+    <InternalsVisibleTo Include="Ps5Edit.Encode" />
+    <InternalsVisibleTo Include="Ps5Edit.EncodeTest" />
+    <InternalsVisibleTo Include="Ps5Edit.MediaTest" />
+  </ItemGroup>
+</Project>

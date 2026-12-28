@@ -1,0 +1,17 @@
+# build output
+bin/
+obj/
+dist/
+artifacts/
+
+# recordings and exports: many gigabytes, and private
+Media/
+*.webm
+*.mp4
+*.ps5edit
+
+# personal settings
+.vs/
+.vscode/
+.claude/
+*.user

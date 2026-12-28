@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ps5Edit.DetectTest</RootNamespace>
+    <AssemblyName>detecttest</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ps5Edit.Core\Ps5Edit.Core.csproj" />
+  </ItemGroup>
+</Project>

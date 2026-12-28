@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Ps5Edit.App</RootNamespace>
+    <AssemblyName>PS5 Video Editor</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Application.ThemeMode is still marked experimental; it only selects the built-in dark control styles. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ps5Edit.Core\Ps5Edit.Core.csproj" />
+    <ProjectReference Include="..\Ps5Edit.Media\Ps5Edit.Media.csproj" />
+    <ProjectReference Include="..\Ps5Edit.Encode\Ps5Edit.Encode.csproj" />
+  </ItemGroup>
+</Project>

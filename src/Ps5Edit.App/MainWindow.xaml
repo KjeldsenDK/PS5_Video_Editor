@@ -1,0 +1,279 @@
+<Window x:Class="Ps5Edit.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ps5Edit.App"
+        xmlns:media="clr-namespace:Ps5Edit.Media;assembly=Ps5Edit.Media"
+        Title="PS5 Video Editor" Width="1600" Height="960" MinWidth="1000" MinHeight="700"
+        Background="{StaticResource Bg}" AllowDrop="True" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style x:Key="Row" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="Picture" TargetType="Border">
+      <Setter Property="Background" Value="#0C0E12" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="52" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="52" />
+      <RowDefinition Height="42" />
+      <RowDefinition Height="150" />
+      <RowDefinition Height="14" />
+      <RowDefinition Height="30" />
+    </Grid.RowDefinitions>
+
+    <!-- toolbar -->
+    <DockPanel Margin="12,0" LastChildFill="False">
+      <Button x:Name="AddButton" Content="Add recordings…" VerticalAlignment="Center" Focusable="False"
+              local:Help.Title="Add recordings" local:Help.Text="Choose one or more .webm files from your PS5. Pauses, maps and menus are then found automatically. You can also drop files or folders on this window." local:Help.Keys="Ctrl+I" />
+      <Button x:Name="OpenButton" Content="Open project" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
+              local:Help.Title="Open project" local:Help.Text="Continue with an edit you saved earlier." local:Help.Keys="Ctrl+O" />
+      <Button x:Name="SaveButton" Content="Save project" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False"
+              local:Help.Title="Save project" local:Help.Text="Saves the edit itself: the order, the removed parts and the clip names. The file is tiny and needs your recordings to stay where they are. To make a video, use Export." local:Help.Keys="Ctrl+S" />
+      <Button x:Name="UndoButton" Style="{StaticResource Icon}" Content="&#xE7A7;" Margin="16,0,0,0" VerticalAlignment="Center"
+              local:Help.Title="Undo" local:Help.Text="Takes back your last change. You can go back as many steps as you like." local:Help.Keys="Ctrl+Z" />
+      <Button x:Name="RedoButton" Style="{StaticResource Icon}" Content="&#xE7A6;" Margin="4,0,0,0" VerticalAlignment="Center"
+              local:Help.Title="Redo" local:Help.Text="Puts back what you just undid." local:Help.Keys="Ctrl+Y" />
+      <Button x:Name="ExportButton" DockPanel.Dock="Right" Content="Export…" VerticalAlignment="Center" Focusable="False" FontWeight="SemiBold" Padding="22,6"
+              Background="{StaticResource Accent}" Foreground="White"
+              local:Help.Title="Export" local:Help.Text="Writes everything that is kept as one video: in original HDR quality, or converted for normal screens. You choose in the next window. Your recordings are never changed." local:Help.Keys="Ctrl+E" />
+      <TextBlock x:Name="Summary" DockPanel.Dock="Right" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,16,0"
+                 local:Help.Title="Length of the video" local:Help.Text="How long the exported video will be, out of everything you recorded." />
+    </DockPanel>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="300" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="330" />
+      </Grid.ColumnDefinitions>
+
+      <Grid Background="{StaticResource Panel}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="120" />
+          <RowDefinition Height="5" />
+          <RowDefinition Height="*" MinHeight="80" />
+        </Grid.RowDefinitions>
+
+        <!-- recordings -->
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="14,8,12,4" LastChildFill="False">
+            <TextBlock Style="{StaticResource H}" Text="Recordings" VerticalAlignment="Center"
+                       local:Help.Title="Recordings" local:Help.Text="The files in this project, in the order they are joined." />
+            <Button x:Name="SortButton" DockPanel.Dock="Right" Content="Sort by date" FontSize="12" Padding="10,4" Focusable="False"
+                    local:Help.Title="Sort by date" local:Help.Text="Puts the oldest recording first. Undo restores your own order." />
+          </DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="12,6">
+            <Button x:Name="UpButton" Style="{StaticResource Icon}" Content="&#xE74A;"
+                    local:Help.Title="Move earlier" local:Help.Text="Moves the selected recording one place forward in the video." />
+            <Button x:Name="DownButton" Style="{StaticResource Icon}" Content="&#xE74B;"
+                    local:Help.Title="Move later" local:Help.Text="Moves the selected recording one place back in the video." />
+            <Button x:Name="RemoveButton" Style="{StaticResource Icon}" Content="&#xE74D;"
+                    local:Help.Title="Remove from the project" local:Help.Text="Takes the selected recording out of this project. The file itself stays on your disk." />
+          </StackPanel>
+          <ListBox x:Name="RecordingList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Row}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                   local:Help.Title="Recordings" local:Help.Text="The files in this project, in the order they are joined. Select one to move or remove it with the buttons below.">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:RecordingItem}">
+                <DockPanel Background="Transparent" local:Help.Title="{Binding Title}" local:Help.Text="{Binding HelpText}">
+                  <Border Style="{StaticResource Picture}" Width="80" Height="45" Margin="0,2,10,0">
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Fg}" />
+                    <TextBlock Text="{Binding Recorded}" Foreground="{StaticResource Fg}" FontSize="12" Margin="0,1,0,0" />
+                    <TextBlock Text="{Binding Info}" Style="{StaticResource Small}" Margin="0,1,0,0" />
+                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource Accent}">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Small}">
+                          <Style.Triggers><DataTrigger Binding="{Binding Status}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="3" Margin="0,4,0,0">
+                      <ProgressBar.Style>
+                        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                          <Setter Property="Visibility" Value="Collapsed" />
+                          <Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                      </ProgressBar.Style>
+                    </ProgressBar>
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+
+        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" Background="{StaticResource Bg}" Focusable="False"
+                      local:Help.Title="Divider" local:Help.Text="Drag up or down to give one of the two lists more room." />
+
+        <!-- named clips -->
+        <DockPanel Grid.Row="2">
+          <TextBlock x:Name="ClipsTitle" DockPanel.Dock="Top" Style="{StaticResource H}" Text="Named clips" Margin="14,10,14,2"
+                     local:Help.Title="Named clips" local:Help.Text="Every clip you gave a name, in the order of the video. A clip is what stays between two removed parts." />
+          <TextBlock x:Name="ClipsInfo" DockPanel.Dock="Top" Style="{StaticResource Small}" Margin="14,0,14,6" TextWrapping="Wrap" Text="Right-click a clip on the timeline and choose Name clip to find it here."
+                     local:Help.Title="Named clips" local:Help.Text="A clip is what stays between two removed parts. Names help you find your best moments again, and are suggested as the file name when you export a clip." />
+          <ListBox x:Name="ClipList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Row}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                   local:Help.Title="Named clips" local:Help.Text="Every clip you gave a name. Right-click a clip on the timeline to name it, or press N when the playhead is on it." local:Help.Keys="N: name the clip under the playhead">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type local:ClipRow}">
+                <DockPanel Background="Transparent" local:Help.Title="{Binding Name}" local:Help.Text="{Binding HelpText}">
+                  <Border Style="{StaticResource Picture}" Width="80" Height="45" Margin="0,2,10,0">
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                  </Border>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource Fg}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Times}" Style="{StaticResource Small}" Margin="0,2,0,0" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Grid>
+
+      <!-- preview -->
+      <Grid Grid.Column="1" Background="Black">
+        <media:VideoView x:Name="Player" local:Help.Title="Preview"
+                         local:Help.Text="Shows the video at the playhead. While playing, removed parts are skipped, so you see and hear what the export will be." local:Help.Keys="Space: play or pause   ←/→: one frame" />
+        <StackPanel x:Name="Welcome" VerticalAlignment="Center" HorizontalAlignment="Center" Background="Black"
+                    local:Help.Title="How to begin" local:Help.Text="On the PS5, open the Media Gallery, select your recordings and copy them to a USB drive. Then drop the files here. They have to be WebM files; if yours are MP4, change the file type in the PS5's capture settings for the next recording.">
+          <TextBlock Text="Drop your PS5 recordings here" FontSize="24" Foreground="{StaticResource Fg}" HorizontalAlignment="Center" />
+          <TextBlock Text="Pauses, maps and menus are found automatically. Your original files are never changed." Style="{StaticResource Small}" FontSize="14" Margin="0,10,0,4" HorizontalAlignment="Center" />
+          <TextBlock Text="New here? Rest the mouse on anything to read what it does." Style="{StaticResource Small}" FontSize="14" Margin="0,0,0,18" HorizontalAlignment="Center" />
+          <Button x:Name="WelcomeAdd" Content="Add recordings…" HorizontalAlignment="Center" Padding="22,8" Focusable="False"
+                  local:Help.Title="Add recordings" local:Help.Text="Choose the .webm files you copied from your PS5." local:Help.Keys="Ctrl+I" />
+        </StackPanel>
+      </Grid>
+
+      <!-- cuts -->
+      <DockPanel Grid.Column="2" Background="{StaticResource Panel}">
+        <TextBlock x:Name="CutsTitle" DockPanel.Dock="Top" Style="{StaticResource H}" Text="Removed parts" Margin="14,12,14,2"
+                   local:Help.Title="Removed parts" local:Help.Text="Pauses, maps, menus and still pictures that were found, and the parts you removed yourself." />
+        <TextBlock x:Name="CutsInfo" DockPanel.Dock="Top" Style="{StaticResource Small}" Margin="14,0,14,8" TextWrapping="Wrap"
+                   local:Help.Title="Removed in total" local:Help.Text="How many parts are taken out and how much time that saves." />
+        <Expander DockPanel.Dock="Bottom" Header="Detection settings" Margin="10,6,10,10" Focusable="False"
+                  local:Help.Title="Detection settings" local:Help.Text="Choose what is removed automatically. Changes apply at once to all recordings; what you did by hand stays.">
+          <StackPanel Margin="4,6">
+            <CheckBox x:Name="DetectMenus" Content="Pause menus and maps" IsChecked="True" Focusable="False"
+                      local:Help.Title="Pause menus and maps" local:Help.Text="Finds the map and pause menu of Grand Theft Auto VI, and every menu you taught yourself." />
+            <CheckBox x:Name="DetectStill" Content="Pictures that stand still" IsChecked="True" Focusable="False"
+                      local:Help.Title="Pictures that stand still" local:Help.Text="Finds places where nothing moves on the screen, such as a paused game. Works with every game." />
+            <DockPanel Margin="0,6,0,0">
+              <TextBlock x:Name="StillText" DockPanel.Dock="Right" Style="{StaticResource Small}" Width="70" TextAlignment="Right" VerticalAlignment="Center"
+                         local:Help.Title="Shortest still picture" local:Help.Text="Still pictures shorter than this stay in the video." />
+              <Slider x:Name="StillSeconds" Minimum="1" Maximum="10" Value="2" TickFrequency="0.5" IsSnapToTickEnabled="True" Focusable="False"
+                      local:Help.Title="Shortest still picture" local:Help.Text="How long a picture has to stand still before it is removed. Move it to the right when quiet scenes disappear by mistake." />
+            </DockPanel>
+            <TextBlock x:Name="TaughtInfo" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       local:Help.Title="Menus you taught" local:Help.Text="Mark a stretch of the timeline that shows only a menu, then choose Teach as menu. It is remembered for later projects." local:Help.Keys="T: teach the marked part" />
+            <ItemsControl x:Name="TaughtList" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE74D;" Click="ForgetMenu" Tag="{Binding Menu}"
+                            local:Help.Title="Forget this menu" local:Help.Text="It is no longer looked for, and the places where it was found return to the video." />
+                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" Foreground="{StaticResource Fg}" TextTrimming="CharacterEllipsis"
+                               local:Help.Title="A menu you taught" local:Help.Text="It is removed wherever it appears, in this project and in later ones." />
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Expander>
+        <ListBox x:Name="CutList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Row}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                 local:Help.Title="Removed parts" local:Help.Text="Click one to go there, double-click to watch the join. Untick what should stay in the video." local:Help.Keys="↑/↓: previous or next   X: keep or remove">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:CutRow}">
+              <Grid Background="Transparent" local:Help.Title="{Binding Title}" local:Help.Text="{Binding HelpText}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Picture}" Width="92" Height="52">
+                  <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" Foreground="{StaticResource Fg}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Times}" Style="{StaticResource Small}" Margin="0,2,0,0" />
+                </StackPanel>
+                <CheckBox Grid.Column="2" IsChecked="{Binding Enabled}" VerticalAlignment="Center" MinWidth="0" Focusable="False"
+                          local:Help.Title="Remove this part" local:Help.Text="Ticked: not in the exported video. Unticked: it stays." />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Grid>
+
+    <!-- transport -->
+    <DockPanel Grid.Row="2" Margin="12,0" LastChildFill="False">
+      <Button x:Name="PrevCutButton" Style="{StaticResource Icon}" Content="&#xE892;" VerticalAlignment="Center"
+              local:Help.Title="Previous removed part" local:Help.Text="Jumps back to the start of the previous removed part." local:Help.Keys="↑" />
+      <Button x:Name="StepBackButton" Style="{StaticResource Icon}" Content="&#xE76B;" VerticalAlignment="Center"
+              local:Help.Title="One frame back" local:Help.Text="Moves to the previous picture, for finding the exact spot." local:Help.Keys="←   Shift+←: 5 seconds" />
+      <Button x:Name="PlayButton" Style="{StaticResource Icon}" Content="&#xE768;" Width="52" VerticalAlignment="Center"
+              local:Help.Title="Play or pause" local:Help.Text="Plays the video from the playhead." local:Help.Keys="Space" />
+      <Button x:Name="StepButton" Style="{StaticResource Icon}" Content="&#xE76C;" VerticalAlignment="Center"
+              local:Help.Title="One frame forward" local:Help.Text="Moves to the next picture, for finding the exact spot." local:Help.Keys="→   Shift+→: 5 seconds" />
+      <Button x:Name="NextCutButton" Style="{StaticResource Icon}" Content="&#xE893;" VerticalAlignment="Center"
+              local:Help.Title="Next removed part" local:Help.Text="Jumps to the start of the next removed part." local:Help.Keys="↓" />
+      <TextBlock x:Name="TimeText" VerticalAlignment="Center" Margin="12,0,0,0" FontFamily="Consolas" FontSize="15" Foreground="{StaticResource Fg}" MinWidth="190"
+                 local:Help.Title="Time" local:Help.Text="Where the playhead is, and the length of all recordings together. Removed parts are counted here." />
+      <CheckBox x:Name="SkipCuts" Content="Skip removed parts" IsChecked="True" VerticalAlignment="Center" Focusable="False"
+                local:Help.Title="Skip removed parts" local:Help.Text="On: playing jumps over removed parts, like the exported video. Off: everything is played, so you can check what is taken out." />
+
+      <Button x:Name="FitButton" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE9A6;" VerticalAlignment="Center" Margin="12,0,0,0"
+              local:Help.Title="Show the whole timeline" local:Help.Text="Zooms out until everything fits. Turn the mouse wheel over the timeline to zoom in." local:Help.Keys="F" />
+      <Slider x:Name="Volume" DockPanel.Dock="Right" Width="90" Maximum="1" Value="0.8" VerticalAlignment="Center" Focusable="False"
+              local:Help.Title="Volume" local:Help.Text="How loud the preview is. The exported video keeps its own sound level." />
+      <TextBlock DockPanel.Dock="Right" Text="&#xE767;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="{StaticResource Dim}"
+                 local:Help.Title="Volume" local:Help.Text="How loud the preview is. The exported video keeps its own sound level." />
+      <Slider x:Name="Brightness" DockPanel.Dock="Right" Width="110" Minimum="-1.5" Maximum="1.5" Value="0" VerticalAlignment="Center" Focusable="False"
+              local:Help.Title="Brightness" local:Help.Text="How bright HDR video looks on this screen. The export for normal screens gets the same brightness; the original-quality export is never changed. Double-click to reset." />
+      <TextBlock DockPanel.Dock="Right" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="16,0,8,0" Foreground="{StaticResource Dim}"
+                 local:Help.Title="Brightness" local:Help.Text="How bright HDR video looks on this screen." />
+      <Border x:Name="HdrBadge" DockPanel.Dock="Right" CornerRadius="3" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="7,2" VerticalAlignment="Center" Background="Transparent">
+        <TextBlock x:Name="HdrText" Style="{StaticResource Small}" />
+      </Border>
+      <Button x:Name="TeachButton" DockPanel.Dock="Right" Content="Teach as menu…" VerticalAlignment="Center" Focusable="False" Margin="0,0,12,0"
+              local:Help.Title="Teach as menu" local:Help.Text="For menus of other games. Drag over a stretch of the timeline that shows only the menu, then click here. The same menu is found and removed everywhere, also in later projects." local:Help.Keys="T" />
+      <Button x:Name="CutButton" DockPanel.Dock="Right" Content="Remove marked part" VerticalAlignment="Center" Focusable="False" Margin="0,0,8,0"
+              local:Help.Title="Remove marked part" local:Help.Text="First mark a part: drag over the timeline, or press I at its start and O at its end. Then click here." local:Help.Keys="X or Delete" />
+    </DockPanel>
+
+    <!-- the clip under the playhead -->
+    <Border Grid.Row="3" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,0,12,0">
+      <DockPanel>
+        <Button x:Name="ExplorerButton" DockPanel.Dock="Right" Content="Show in Explorer" FontSize="12" Padding="12,4" VerticalAlignment="Center" Focusable="False" Margin="8,0,0,0"
+                local:Help.Title="Show in Explorer" local:Help.Text="Opens the folder with the recording that is under the playhead, with the file selected." />
+        <Button x:Name="ExportClipButton" DockPanel.Dock="Right" Content="Export clip…" FontSize="12" Padding="12,4" VerticalAlignment="Center" Focusable="False" Margin="8,0,0,0"
+                local:Help.Title="Export clip" local:Help.Text="Writes only the clip under the playhead as a video of its own. Its name is suggested as the file name." local:Help.Keys="Ctrl+Shift+E" />
+        <Button x:Name="NameClipButton" DockPanel.Dock="Right" Content="Name clip…" FontSize="12" Padding="12,4" VerticalAlignment="Center" Focusable="False"
+                local:Help.Title="Name clip" local:Help.Text="Gives the clip under the playhead a name. It then shows on the timeline and in the list of named clips." local:Help.Keys="N" />
+        <TextBlock x:Name="ClipTitle" Style="{StaticResource H}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"
+                   local:Help.Title="Clip under the playhead" local:Help.Text="A clip is what stays between two removed parts. It has a green frame on the timeline, and the buttons on the right work on it." />
+        <TextBlock x:Name="ClipInfo" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="10,0,16,0" HorizontalAlignment="Left"
+                   local:Help.Title="Where the clip comes from" local:Help.Text="The length of the clip, and the recording it is part of." />
+      </DockPanel>
+    </Border>
+
+    <local:Timeline x:Name="Strip" Grid.Row="4" Margin="12,0" />
+    <ScrollBar x:Name="Scroll" Grid.Row="5" Orientation="Horizontal" Margin="12,0" Focusable="False"
+               local:Help.Title="Scroll" local:Help.Text="Moves along the timeline when you are zoomed in." local:Help.Keys="Shift+wheel over the timeline" />
+
+    <DockPanel Grid.Row="6" Margin="14,0" LastChildFill="False">
+      <TextBlock x:Name="Shortcuts" DockPanel.Dock="Right" Style="{StaticResource Small}" VerticalAlignment="Center" Background="Transparent"
+                 Text="Space play   ←/→ frame   ↑/↓ cuts   I/O mark   X remove   N name clip   wheel zoom   Shift+wheel scroll" />
+      <TextBlock x:Name="StatusText" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,16,0"
+                 local:Help.Title="Messages" local:Help.Text="The editor tells you here what it just did." />
+    </DockPanel>
+  </Grid>
+</Window>

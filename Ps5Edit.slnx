@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ps5Edit.App/Ps5Edit.App.csproj" />
+    <Project Path="src/Ps5Edit.Core/Ps5Edit.Core.csproj" />
+    <Project Path="src/Ps5Edit.Encode/Ps5Edit.Encode.csproj" />
+    <Project Path="src/Ps5Edit.Media/Ps5Edit.Media.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ps5Edit.Tests/Ps5Edit.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Ps5Edit.Cli/Ps5Edit.Cli.csproj" />
+    <Project Path="tools/Ps5Edit.DetectTest/Ps5Edit.DetectTest.csproj" />
+    <Project Path="tools/Ps5Edit.EncodeTest/Ps5Edit.EncodeTest.csproj" />
+    <Project Path="tools/Ps5Edit.MediaTest/Ps5Edit.MediaTest.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ps5Edit.Cli</RootNamespace>
+    <AssemblyName>ps5edit</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ps5Edit.Core\Ps5Edit.Core.csproj" />
+    <ProjectReference Include="..\..\src\Ps5Edit.Media\Ps5Edit.Media.csproj" />
+  </ItemGroup>
+</Project>

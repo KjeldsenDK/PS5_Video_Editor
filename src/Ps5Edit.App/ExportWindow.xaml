@@ -1,0 +1,49 @@
+<Window x:Class="Ps5Edit.App.ExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Ps5Edit.App"
+        Title="Export" Width="620" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Bg}">
+  <StackPanel Margin="22">
+    <StackPanel x:Name="Choices">
+      <RadioButton x:Name="Lossless" IsChecked="True" Focusable="False"
+                   local:Help.Title="Original quality, HDR" local:Help.Text="The best choice for YouTube, an HDR TV, or editing further. It is written as fast as your disk allows, and nothing is lost.">
+        <StackPanel Margin="6,0,0,0">
+          <TextBlock Style="{StaticResource H}" Text="Original quality, HDR" />
+          <TextBlock x:Name="LosslessInfo" Style="{StaticResource Small}" TextWrapping="Wrap" />
+        </StackPanel>
+      </RadioButton>
+      <RadioButton x:Name="Sdr" Margin="0,14,0,0" Focusable="False"
+                   local:Help.Title="SDR for normal screens" local:Help.Text="Choose this when the video looks grey and dull on a phone, laptop or website. Colours and brightness are converted properly. Needs an NVIDIA graphics card.">
+        <StackPanel Margin="6,0,0,0">
+          <TextBlock Style="{StaticResource H}" Text="SDR for normal screens" />
+          <TextBlock x:Name="SdrInfo" Style="{StaticResource Small}" TextWrapping="Wrap" Text="HDR is converted and the video encoded again on the graphics card (NVENC), as MP4." />
+        </StackPanel>
+      </RadioButton>
+      <Grid x:Name="SdrOptions" Margin="34,12,0,0" IsEnabled="{Binding IsChecked, ElementName=Sdr}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="100" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+        <TextBlock Text="Format" local:Help.Title="Format" local:Help.Text="The kind of video that is written. H.265 looks better at the same size, H.264 plays on more devices." Foreground="{StaticResource Dim}" VerticalAlignment="Center" />
+        <ComboBox x:Name="Codec" local:Help.Title="Format" local:Help.Text="The kind of video that is written. H.265 looks better at the same size, H.264 plays on more devices." Grid.Column="1" Margin="0,3" />
+        <TextBlock Grid.Row="1" Text="Quality" local:Help.Title="Quality" local:Help.Text="How closely the video follows the original, against how large the file becomes." Foreground="{StaticResource Dim}" VerticalAlignment="Center" />
+        <ComboBox x:Name="Quality" local:Help.Title="Quality" local:Help.Text="How closely the video follows the original, against how large the file becomes." Grid.Row="1" Grid.Column="1" Margin="0,3" />
+        <TextBlock Grid.Row="2" Text="Size" local:Help.Title="Size" local:Help.Text="The height of the picture in pixels. Lower means smaller files." Foreground="{StaticResource Dim}" VerticalAlignment="Center" />
+        <ComboBox x:Name="Size" local:Help.Title="Size" local:Help.Text="The height of the picture in pixels. Lower means smaller files." Grid.Row="2" Grid.Column="1" Margin="0,3" />
+        <TextBlock Grid.Row="3" Text="Look" local:Help.Title="Look" local:Help.Text="How bright the converted picture is. The brightness slider in the editor counts too." Foreground="{StaticResource Dim}" VerticalAlignment="Center" />
+        <ComboBox x:Name="Look" local:Help.Title="Look" local:Help.Text="How bright the converted picture is. The brightness slider in the editor counts too." Grid.Row="3" Grid.Column="1" Margin="0,3" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel x:Name="Working" Visibility="Collapsed">
+      <TextBlock x:Name="WorkTitle" Style="{StaticResource H}" FontSize="15" TextTrimming="CharacterEllipsis" />
+      <ProgressBar x:Name="Bar" local:Help.Title="Progress" local:Help.Text="How much of the video is written." Maximum="1" Height="6" Margin="0,14,0,10" />
+      <TextBlock x:Name="WorkInfo" Style="{StaticResource Small}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+      <Button x:Name="ShowFile" Content="Show in Explorer" local:Help.Title="Show in Explorer" local:Help.Text="Opens the folder with the finished video selected." Padding="18,6" Margin="0,0,8,0" Visibility="Collapsed" />
+      <Button x:Name="Start" local:Help.Title="Export" local:Help.Text="Asks where to save the video, then starts." local:Help.Keys="Enter" Content="Export…" IsDefault="True" Padding="22,6" Background="{StaticResource Accent}" Foreground="White" />
+      <Button x:Name="Cancel" local:Help.Title="Cancel or close" local:Help.Text="Closes this window. While a video is being written it stops the export and removes the unfinished file." Content="Cancel" Padding="18,6" Margin="8,0,0,0" />
+    </StackPanel>
+  </StackPanel>
+</Window>
